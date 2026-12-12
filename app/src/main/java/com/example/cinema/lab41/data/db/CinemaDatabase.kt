@@ -1,0 +1,31 @@
+package com.example.cinema.lab41.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+@Database(
+    entities = [MovieEntity::class, SessionEntity::class, UserEntity::class, FavoriteEntity::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class CinemaDatabase41 : RoomDatabase() {
+    abstract fun movieDao(): MovieDao
+    abstract fun sessionDao(): SessionDao
+    abstract fun userDao(): UserDao
+    abstract fun favoriteDao(): FavoriteDao
+
+    companion object {
+        @Volatile private var INSTANCE: CinemaDatabase41? = null
+
+        fun get(context: Context): CinemaDatabase41 =
+            INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    CinemaDatabase41::class.java,
+                    "cinema41.db"
+                ).build().also { INSTANCE = it }
+            }
+    }
+}
