@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.cinema.ui.theme.CinemaTheme
 import com.example.cinema.lab37.MainActivity37
 import com.example.cinema.lab38.MainActivity38
 import com.example.cinema.lab39.MainActivity39
-import com.example.cinema.ui.theme.CinemaTheme
 import com.example.cinema.lab40.MainActivity40
 import com.example.cinema.lab41.MainActivity41
+import com.example.cinema.lab42.MainActivity42
+import com.example.cinema.lab43.MainActivity43
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,6 +75,8 @@ private fun LabSelector() {
                     39 -> MainActivity39::class.java
                     40 -> MainActivity40::class.java
                     41 -> MainActivity41::class.java
+                    42 -> MainActivity42::class.java
+                    43 -> MainActivity43::class.java
                     else -> null
                 }
                 Card(
