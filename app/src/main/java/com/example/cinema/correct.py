@@ -10,8 +10,8 @@ def find_root(start):
     return None
 
 def rename(c):
-    c = c.replace("lab42", "lab43")
-    return re.sub(r"(\b[A-Za-z_][A-Za-z0-9_]*)42\b", r"\g<1>43", c)
+    c = c.replace("lab43", "lab44")
+    return re.sub(r"(\b[A-Za-z_][A-Za-z0-9_]*)43\b", r"\g<1>44", c)
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--dry-run", action="store_true")
@@ -19,12 +19,12 @@ def main():
     root = find_root(Path.cwd())
     if not root: print("[ERR] не нашёл проект", file=sys.stderr); sys.exit(1)
     jr = root / "app" / "src" / "main" / "java" / "com" / "example" / "cinema"
-    src, dst = jr / "lab42", jr / "lab43"
+    src, dst = jr / "lab43", jr / "lab44"
     if not src.exists(): print(f"[ERR] нет {src}", file=sys.stderr); sys.exit(1)
     if dst.exists(): print(f"[ERR] {dst} уже есть", file=sys.stderr); sys.exit(1)
     for f in sorted(src.rglob("*")):
         rel = f.relative_to(src)
-        new_rel = re.sub(r"(\b[A-Za-z_][A-Za-z0-9_]*)42\b", r"\g<1>43", str(rel))
+        new_rel = re.sub(r"(\b[A-Za-z_][A-Za-z0-9_]*)43\b", r"\g<1>44", str(rel))
         tgt = dst / new_rel
         if f.is_dir():
             if not a.dry_run: tgt.mkdir(parents=True, exist_ok=True)

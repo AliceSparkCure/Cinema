@@ -81,6 +81,21 @@ class CinemaApp : Application() {
         mockServer = null
     }
 
+    // ─── Lab44 ───
+    val api44 = com.example.cinema.lab44.data.api.ApiClient.api
+
+    val database44: com.example.cinema.lab44.data.db.CinemaDatabase44 by lazy {
+        com.example.cinema.lab44.data.db.CinemaDatabase44.get(this)
+    }
+    val sessionRepository44: com.example.cinema.lab44.data.SessionRepository44 by lazy {
+        com.example.cinema.lab44.data.SessionRepository44(
+            database44.sessionDao(), database44.movieDao(), database44.favoriteDao(), api44
+        )
+    }
+    val authRepository44: com.example.cinema.lab44.core.auth.AuthRepository44 by lazy {
+        com.example.cinema.lab44.core.auth.AuthRepository44(database44.userDao())
+    }
+
     override fun onCreate() {
         super.onCreate()
         startMockServer()
@@ -91,6 +106,8 @@ class CinemaApp : Application() {
             sessionRepository42.syncFromServer()
             sessionRepository43.ensureSeeded()
             sessionRepository43.syncFromServer()
+            sessionRepository44.ensureSeeded()
+            sessionRepository44.syncFromServer()
         }
     }
 

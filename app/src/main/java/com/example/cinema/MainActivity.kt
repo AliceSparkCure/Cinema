@@ -23,6 +23,7 @@ import com.example.cinema.lab40.MainActivity40
 import com.example.cinema.lab41.MainActivity41
 import com.example.cinema.lab42.MainActivity42
 import com.example.cinema.lab43.MainActivity43
+import com.example.cinema.lab44.MainActivity44
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +47,6 @@ private val labs = listOf(
     42 to "Retrofit + оффлайн",
     43 to "Анимации и единый стиль",
     44 to "Темы, выход, очистка",
-    45 to "Экспорт и APK",
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,6 +77,7 @@ private fun LabSelector() {
                     41 -> MainActivity41::class.java
                     42 -> MainActivity42::class.java
                     43 -> MainActivity43::class.java
+                    44 -> MainActivity44::class.java
                     else -> null
                 }
                 Card(
