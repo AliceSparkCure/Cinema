@@ -9,9 +9,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,6 +40,8 @@ fun Main42(
 
     val sessions by vm.sessions.collectAsState()
     val filter by vm.filter.collectAsState()
+    val isOnline by vm.isOnline.collectAsState()
+    val syncing by vm.syncing.collectAsState()
     var showFilterSheet by remember { mutableStateOf(false) }
 
     if (showFilterSheet) {
@@ -62,13 +66,28 @@ fun Main42(
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 actions = {
-                    BadgedBox(
-                        badge = {
-                            if (filter.isActive) Badge(containerColor = MaterialTheme.colorScheme.tertiary)
+                    if (!isOnline) {
+                        Icon(Icons.Default.CloudOff, null,
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    IconButton(onClick = { vm.sync() }, enabled = !syncing) {
+                        if (syncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(Icons.Default.Refresh, "Обновить",
+                                tint = MaterialTheme.colorScheme.onPrimary)
                         }
-                    ) {
+                    }
+                    BadgedBox(badge = {
+                        if (filter.isActive) Badge(containerColor = MaterialTheme.colorScheme.tertiary)
+                    }) {
                         IconButton(onClick = { showFilterSheet = true }) {
-                            Icon(Icons.Default.FilterList, contentDescription = "Фильтры",
+                            Icon(Icons.Default.FilterList, "Фильтры",
                                 tint = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
@@ -76,9 +95,11 @@ fun Main42(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick,
-                containerColor = MaterialTheme.colorScheme.primary) {
-                Icon(Icons.Default.Add, contentDescription = "Добавить",
+            FloatingActionButton(
+                onClick = onAddClick,
+                containerColor = MaterialTheme.colorScheme.primary
+            ) {
+                Icon(Icons.Default.Add, "Добавить",
                     tint = MaterialTheme.colorScheme.onPrimary)
             }
         }
@@ -102,8 +123,19 @@ fun Main42(
 
             if (sessions.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Ничего не найдено",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    if (syncing) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(8.dp))
+                            Text("Загрузка...", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    } else {
+                        Text(
+                            if (!isOnline) "Нет данных. Проверьте, что сервер запущен"
+                            else "Ничего не найдено",
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
                 }
             } else {
                 LazyColumn(

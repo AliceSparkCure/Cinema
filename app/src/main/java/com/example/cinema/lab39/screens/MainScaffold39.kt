@@ -17,7 +17,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.cinema.lab39.SessionUi39
 
 object Tabs39 {
     const val HOME = "tab_home"
@@ -35,7 +34,7 @@ private val tabs = listOf(
 
 @Composable
 fun MainScaffold39(
-    onCardClick: (SessionUi39) -> Unit,
+    onCardClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onExit: () -> Unit
 ) {

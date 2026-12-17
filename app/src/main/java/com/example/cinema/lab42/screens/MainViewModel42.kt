@@ -40,16 +40,25 @@ class MainViewModel42(app: Application) : AndroidViewModel(app) {
     private val _filter = MutableStateFlow(FilterState())
     val filter: StateFlow<FilterState> = _filter
 
+    val isOnline: StateFlow<Boolean> = repo.isOnline
+    private val _syncing = MutableStateFlow(false)
+    val syncing: StateFlow<Boolean> = _syncing
+
     fun bindUser(userId: Long) { userIdFlow.value = userId }
+
+    fun sync() {
+        viewModelScope.launch {
+            _syncing.value = true
+            repo.syncFromServer()
+            _syncing.value = false
+        }
+    }
 
     val sessions: StateFlow<List<SessionWithFavorite>> = userIdFlow
         .flatMapLatest { uid ->
-            if (uid == null) {
-                flowOf(emptyList())
-            } else {
-                combine(repo.observeAll(uid), _filter) { list, f ->
-                    list.filter { it.matches(f) }.sortedByFilter(f)
-                }
+            if (uid == null) flowOf(emptyList())
+            else combine(repo.observeAll(uid), _filter) { list, f ->
+                list.filter { it.matches(f) }.sortedByFilter(f)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

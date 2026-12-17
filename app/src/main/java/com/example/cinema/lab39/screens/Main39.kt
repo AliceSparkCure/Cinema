@@ -10,22 +10,28 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cinema.lab39.SessionUi39
-import com.example.cinema.lab39.StaticData39
 import com.example.cinema.lab39.ui.theme.posterColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Main39(
-    onCardClick: (SessionUi39) -> Unit,
-    onAddClick: () -> Unit
+    onCardClick: (Long) -> Unit,
+    onAddClick: () -> Unit,
+    vm: MainViewModel39 = viewModel()
 ) {
+    val sessions by vm.sessions.collectAsState()
+    val isLoading by vm.isLoading.collectAsState()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -46,13 +52,26 @@ fun Main39(
             }
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(StaticData39.sessions, key = { it.id }) { s ->
-                SessionCard39(session = s, onClick = { onCardClick(s) })
+        if (isLoading && sessions.isEmpty()) {
+            Box(
+                Modifier.fillMaxSize().padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Загрузка...", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(sessions, key = { it.id }) { s ->
+                    SessionCard39(session = s, onClick = { onCardClick(s.id) })
+                }
             }
         }
     }

@@ -19,16 +19,3 @@ fun SessionDto.toEntity() = SessionEntity(
     hall = hall,
     price = price
 )
-
-fun SessionDto.toRequest() = SessionDto(
-    id = 0,
-    movieId = movieId,
-    movieTitle = movieTitle,
-    genre = genre,
-    description = description,
-    durationMin = durationMin,
-    poster = poster,
-    dateTime = dateTime,
-    hall = hall,
-    price = price
-)

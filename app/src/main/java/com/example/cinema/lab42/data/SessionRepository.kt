@@ -2,9 +2,7 @@ package com.example.cinema.lab42.data
 
 import com.example.cinema.lab42.SessionUi42
 import com.example.cinema.lab42.data.api.CinemaApi
-import com.example.cinema.lab42.data.api.SessionDto
 import com.example.cinema.lab42.data.api.toEntity
-import com.example.cinema.lab42.data.api.toRequest
 import com.example.cinema.lab42.data.db.FavoriteDao
 import com.example.cinema.lab42.data.db.FavoriteEntity
 import com.example.cinema.lab42.data.db.MovieDao
@@ -68,53 +66,17 @@ class SessionRepository42(
         }
     }
 
-    suspend fun addSession(movieId: Long, dateTime: String, hall: String, price: Double): Result<Unit> {
-        return try {
-            val dto = SessionDto(
-                movieId = movieId,
-                dateTime = dateTime,
-                hall = hall,
-                price = price
-            )
-            val created = api.createSession(dto.toRequest())
-            sessionDao.insert(created.toEntity())
-            _isOnline.value = true
-            Result.success(Unit)
-        } catch (e: Exception) {
-            _isOnline.value = false
-            Result.failure(e)
-        }
+    // CRUD — локально, через Room
+    suspend fun addSession(movieId: Long, dateTime: String, hall: String, price: Double) {
+        sessionDao.insert(SessionEntity(movieId = movieId, dateTime = dateTime, hall = hall, price = price))
     }
 
-    suspend fun updateSession(id: Long, movieId: Long, dateTime: String, hall: String, price: Double): Result<Unit> {
-        return try {
-            val dto = SessionDto(
-                id = id,
-                movieId = movieId,
-                dateTime = dateTime,
-                hall = hall,
-                price = price
-            )
-            val updated = api.updateSession(id, dto.toRequest())
-            sessionDao.update(updated.toEntity())
-            _isOnline.value = true
-            Result.success(Unit)
-        } catch (e: Exception) {
-            _isOnline.value = false
-            Result.failure(e)
-        }
+    suspend fun updateSession(id: Long, movieId: Long, dateTime: String, hall: String, price: Double) {
+        sessionDao.update(SessionEntity(id = id, movieId = movieId, dateTime = dateTime, hall = hall, price = price))
     }
 
-    suspend fun deleteSession(id: Long): Result<Unit> {
-        return try {
-            api.deleteSession(id)
-            sessionDao.deleteById(id)
-            _isOnline.value = true
-            Result.success(Unit)
-        } catch (e: Exception) {
-            _isOnline.value = false
-            Result.failure(e)
-        }
+    suspend fun deleteSession(id: Long) {
+        sessionDao.deleteById(id)
     }
 
     suspend fun isFavorite(userId: Long, sessionId: Long): Boolean =

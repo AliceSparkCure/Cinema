@@ -62,7 +62,7 @@ private fun Nav39(onExit: () -> Unit) {
 
         composable(Routes39.MAIN_SCAFFOLD) {
             MainScaffold39(
-                onCardClick = { nav.navigate(Routes39.detail(it.id)) },
+                onCardClick = { id -> nav.navigate(Routes39.detail(id)) },
                 onAddClick = { nav.navigate(Routes39.add()) },
                 onExit = onExit
             )
@@ -73,13 +73,11 @@ private fun Nav39(onExit: () -> Unit) {
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { entry ->
             val id = entry.arguments?.getLong("id") ?: -1L
-            StaticData39.sessions.firstOrNull { it.id == id }?.let { session ->
-                Detail39(
-                    session = session,
-                    onBack = { nav.popBackStack() },
-                    onEdit = { nav.navigate(Routes39.edit(session.id)) }
-                )
-            }
+            Detail39(
+                sessionId = id,
+                onBack = { nav.popBackStack() },
+                onEdit = { nav.navigate(Routes39.edit(it)) }
+            )
         }
 
         composable(

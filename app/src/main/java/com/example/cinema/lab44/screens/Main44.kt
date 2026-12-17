@@ -25,7 +25,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -169,9 +171,26 @@ fun Main44(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(sessions, key = { it.session.id }) { item ->
+                        val parallaxProgress by remember(item.session.id) {
+                            derivedStateOf {
+                                val info = listState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { it.key == item.session.id }
+                                    ?: return@derivedStateOf 0f
+                                val viewportStart = listState.layoutInfo.viewportStartOffset.toFloat()
+                                val viewportEnd = listState.layoutInfo.viewportEndOffset.toFloat()
+                                val viewportHeight = viewportEnd - viewportStart
+                                if (viewportHeight <= 0f) return@derivedStateOf 0f
+                                val centerOfItem = info.offset + info.size / 2f
+                                val centerOfViewport = viewportStart + viewportHeight / 2f
+                                val normalized = (centerOfItem - centerOfViewport) / (viewportHeight / 2f)
+                                normalized.coerceIn(-1f, 1f)
+                            }
+                        }
+
                         SessionCard44(
                             session = item.session,
                             isFavorite = item.isFavorite,
+                            parallaxProgress = parallaxProgress,
                             onClick = { onCardClick(item.session.id) },
                             onToggleFavorite = { vm.toggleFavorite(item.session.id) }
                         )
@@ -186,9 +205,14 @@ fun Main44(
 private fun SessionCard44(
     session: SessionUi44,
     isFavorite: Boolean,
+    parallaxProgress: Float,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val density = LocalDensity.current
+    val amplitudePx = with(density) { 16.dp.toPx() }
+    val posterOffsetY = parallaxProgress * amplitudePx
+
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
@@ -200,7 +224,10 @@ private fun SessionCard44(
                 movieId = session.movieId,
                 poster = session.poster,
                 initials = session.posterInitials,
-                size = 72.dp
+                size = 72.dp,
+                modifier = Modifier.graphicsLayer {
+                    translationY = posterOffsetY
+                }
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
