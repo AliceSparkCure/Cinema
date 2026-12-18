@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 
 object SessionManager {
-    private const val PREFS = "cinema_prefs"
+    private const val PREFS = "cinema_prefs_40"
     private const val KEY_LAB = "current_lab"
     private const val KEY_LOGGED_EMAIL = "logged_email"
 

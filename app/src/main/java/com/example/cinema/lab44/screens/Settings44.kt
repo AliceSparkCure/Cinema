@@ -35,13 +35,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.cinema.lab44.core.SessionManager.isDarkTheme
 @OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 fun SettingsScreen44(
     onChangeLab: () -> Unit,
     onOpenProfile: () -> Unit,
     onChangeTheme: (Boolean) -> Unit,
-    onLogout: () -> Unit,
-    onClearDb: () -> Unit
+    onLogout: () -> Unit
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as CinemaApp
@@ -61,21 +61,20 @@ fun SettingsScreen44(
 
     var darkTheme by remember { mutableStateOf(context.isDarkTheme) }
     var showClearDbDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     if (showClearDbDialog) {
         AlertDialog(
             onDismissRequest = { showClearDbDialog = false },
-            title = { Text("Очистить базу данных?") },
-            text = { Text("Все сеансы, избранное и аккаунты будут удалены. Тема сохранится. Придётся регистрироваться заново.") },
+            title = { Text("Очистить базу данных?") },                              text = { Text("Все избранные сеансы будут удалены. Сеансы, фильмы и аккаунт останутся.") },
             confirmButton = {
                 TextButton(onClick = {
                     showClearDbDialog = false
                     scope.launch {
                         withContext(Dispatchers.IO) {
                             app.sessionRepository44.clearDatabase()
-                            app.authRepository44.deleteAll()
                         }
-                        onClearDb()
+                        snackbarHostState.showSnackbar("Избранное очищено")
                     }
                 }) { Text("Очистить", color = MaterialTheme.colorScheme.error) }
             },
@@ -90,6 +89,7 @@ fun SettingsScreen44(
     val initials = displayName.trim().take(2).uppercase().ifEmpty { "?" }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Настройки", fontWeight = FontWeight.SemiBold) },
@@ -261,7 +261,7 @@ fun SettingsScreen44(
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            "Удалить все сеансы, избранное и аккаунты",
+                            "Удалить все избранное",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )

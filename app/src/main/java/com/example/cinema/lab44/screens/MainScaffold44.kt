@@ -39,8 +39,7 @@ fun MainScaffold44(
     onExit: () -> Unit,
     onOpenProfile: () -> Unit,
     onChangeTheme: (Boolean) -> Unit,
-    onLogout: () -> Unit,
-    onClearDb: () -> Unit
+    onLogout: () -> Unit
 ) {
     val nestedNav = rememberNavController()
     val backStackEntry by nestedNav.currentBackStackEntryAsState()
@@ -87,8 +86,7 @@ fun MainScaffold44(
                     onChangeLab = onExit,
                     onOpenProfile = onOpenProfile,
                     onChangeTheme = onChangeTheme,
-                    onLogout = onLogout,
-                    onClearDb = onClearDb
+                    onLogout = onLogout
                 )
             }
         }

@@ -28,6 +28,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.graphicsLayer
 
 class DetailViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as CinemaApp).sessionRepository44
@@ -132,7 +135,9 @@ fun Detail44(
                 )
             )
         }
-    ) { padding ->
+    )
+    { padding ->
+        val scrollState = rememberScrollState()
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

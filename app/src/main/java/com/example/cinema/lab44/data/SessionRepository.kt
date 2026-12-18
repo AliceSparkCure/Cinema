@@ -134,11 +134,7 @@ class SessionRepository44(
         poster = poster
     )
 
-    suspend fun clearDatabase() {
-        sessionDao.deleteAll()
-        movieDao.deleteAll()
+        suspend fun clearDatabase() {
         favoriteDao.deleteAll()
-        // Заново засеять фильмы и сеансы
-        ensureSeeded()
     }
 }

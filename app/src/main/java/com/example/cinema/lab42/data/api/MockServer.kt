@@ -27,7 +27,15 @@ class MockServer(port: Int = 8080) : NanoHTTPD("127.0.0.1", port) {
         }
         movies.addAll(listOf(
             MovieDto(1, "Дюна: Часть вторая", "Фантастика",
-                "Пол Атрейдес объединяется с фрименами, чтобы отомстить заговорщикам, уничтожившим его семью.",
+                "Пол Атрейдес объединяется с фрименами, чтобы отомстить заговорщикам, уничтожившим его семью. " +
+                        "Вместе с Чани и Стилгаром он отправляется в опасное путешествие, ведущее к мести. " +
+                        "Ему предстоит столкнуться с выбором между любовью всей своей жизни и судьбой вселенной, " +
+                        "а также предотвратить ужасное будущее, которое способен увидеть только он. " +
+                        "На фоне борьбы за власть над планетой Арракис и пряностью — ценнейшим ресурсом галактики — " +
+                        "Пол становится мессией для угнетённых народов и ключевой фигурой в войне, которая определит " +
+                        "будущее человечества на тысячи лет вперёд. Величественные пейзажи пустыни, " +
+                        "эпические сражения и сложные политические интриги переплетаются в этой истории о власти, " +
+                        "предательстве, любви и цене пророчества.",
                 166, "1.png"),
             MovieDto(2, "Оппенгеймер", "Биография",
                 "История создателя атомной бомбы Роберта Оппенгеймера.", 180, "2.png"),
@@ -80,7 +88,39 @@ class MockServer(port: Int = 8080) : NanoHTTPD("127.0.0.1", port) {
                 uri == "/api/sessions" && method == Method.GET ->
                     json(200, gson.toJson(snapshotSessions()))
 
-                else -> json(501, """{"error":"not implemented in lab42"}""")
+                uri == "/api/sessions" && method == Method.POST -> {
+                    val body = readBody(session)
+                    val dto = gson.fromJson(body, SessionDto::class.java)
+                    val created = dto.copy(id = idGen.getAndIncrement())
+                    synchronized(lock) { sessions.add(created) }
+                    json(200, gson.toJson(created))
+                }
+
+                uri.startsWith("/api/sessions/") && (method == Method.PUT || method == Method.DELETE) -> {
+                    val id = uri.substringAfterLast('/').toLongOrNull()
+                    if (id == null) json(400, """{"error":"bad id"}""")
+                    else when (method) {
+                        Method.PUT -> {
+                            val body = readBody(session)
+                            val dto = gson.fromJson(body, SessionDto::class.java).copy(id = id)
+                            synchronized(lock) {
+                                val idx = sessions.indexOfFirst { it.id == id }
+                                if (idx < 0) json(404, """{"error":"not found"}""")
+                                else {
+                                    sessions[idx] = dto
+                                    json(200, gson.toJson(dto))
+                                }
+                            }
+                        }
+                        Method.DELETE -> {
+                            synchronized(lock) { sessions.removeAll { it.id == id } }
+                            json(200, """{"ok":true}""")
+                        }
+                        else -> json(405, """{"error":"method"}""")
+                    }
+                }
+
+                else -> json(404, """{"error":"not found"}""")
             }
         } catch (e: Exception) {
             json(500, """{"error":"${e.message}"}""")
@@ -89,6 +129,16 @@ class MockServer(port: Int = 8080) : NanoHTTPD("127.0.0.1", port) {
 
     private fun snapshotMovies(): List<MovieDto> = synchronized(lock) { movies.toList() }
     private fun snapshotSessions(): List<SessionDto> = synchronized(lock) { sessions.toList() }
+
+    private fun readBody(session: IHTTPSession): String {
+        return try {
+            val contentLength = session.headers["content-length"]?.toLongOrNull() ?: 0L
+            if (contentLength <= 0) return "{}"
+            val buffer = ByteArray(contentLength.toInt())
+            session.inputStream.read(buffer, 0, buffer.size)
+            String(buffer, Charsets.UTF_8)
+        } catch (e: Exception) { "{}" }
+    }
 
     private fun json(code: Int, body: String): Response =
         newFixedLengthResponse(

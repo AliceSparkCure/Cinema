@@ -98,10 +98,6 @@ private fun Nav44(onExit: () -> Unit, onChangeTheme: (Boolean) -> Unit) {
                 onLogout = {
                     SessionManager.clearSession(context)
                     nav.navigate(Routes44.AUTH) { popUpTo(0) { inclusive = true } }
-                },
-                onClearDb = {
-                    SessionManager.clearSession(context)
-                    nav.navigate(Routes44.AUTH) { popUpTo(0) { inclusive = true } }
                 }
             )
         }
